@@ -1,0 +1,53 @@
+---
+title: "Deploying LLM Playground to Railway with Gunicorn"
+description: "Ship LLM Playground to production on Railway using Gunicorn and a Procfile — no build configuration required beyond setting one environment variable."
+---
+
+Deploying LLM Playground to production involves pushing your code to GitHub, connecting the repository to Railway, and setting your `GROQ_API_KEY` as an environment variable. Railway detects the `Procfile` automatically and handles the rest.
+
+<Note>
+  A live demo of LLM Playground is running at [llmplayground.up.railway.app](https://llmplayground.up.railway.app/).
+</Note>
+
+## The Procfile
+
+LLM Playground includes a `Procfile` that tells Railway (and other Heroku-compatible platforms) how to start the web server:
+
+```text Procfile
+web: gunicorn app:app
+```
+
+This instructs the platform to run Gunicorn as the WSGI server, loading the `app` object from `app.py`. Gunicorn is already listed in `requirements.txt` — no additional setup is needed.
+
+## Deployment steps
+
+<Steps>
+  <Step title="Push your code to GitHub">
+    Make sure your repository is on GitHub. If you cloned from `vaish-dot/llm-playground`, fork it to your own account first.
+
+    Do not commit your `.env` file. Your `GROQ_API_KEY` will be set directly in Railway's dashboard in a later step.
+  </Step>
+
+  <Step title="Create a new Railway project">
+    1. Go to [railway.app](https://railway.app) and sign in.
+    2. Click **New Project** and select **Deploy from GitHub repo**.
+    3. Select your `llm-playground` repository.
+
+    Railway will detect the `Procfile` and begin a build automatically.
+  </Step>
+
+  <Step title="Set the GROQ_API_KEY environment variable">
+    1. In your Railway project, open the **Variables** tab.
+    2. Click **New Variable**.
+    3. Set the name to `GROQ_API_KEY` and paste your Groq API key as the value.
+    4. Railway restarts the deployment with the new variable applied.
+  </Step>
+
+  <Step title="Confirm the deployment">
+    Railway assigns a public URL to your service once the build succeeds. Open the URL to verify the app is running. The model dropdown and prompt templates should load immediately.
+  </Step>
+</Steps>
+
+<Warning>
+  The `conversation_history` list in `app.py` is stored in memory on the running process. It resets every time the server restarts and is shared across all users hitting the same instance. This is fine for personal experimentation, but is not suitable for multi-user production use without replacing it with a persistent store such as Redis or a database.
+</Warning>

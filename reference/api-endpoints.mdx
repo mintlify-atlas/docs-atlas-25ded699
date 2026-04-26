@@ -1,0 +1,196 @@
+---
+title: 'LLM Playground REST API: chat, compare, and clear'
+description: 'Reference for all four HTTP endpoints — GET /, POST /chat, POST /compare, and POST /clear — served by the Flask backend via Gunicorn.'
+---
+
+The LLM Playground backend exposes four HTTP endpoints built with Flask and served in production via Gunicorn. The chat and compare endpoints accept JSON request bodies and return JSON responses; the root endpoint returns the HTML UI; and the clear endpoint resets the in-memory conversation history.
+
+## GET /
+
+Renders the main chat UI as an HTML page. This endpoint is intended for browser access and does not accept a request body.
+
+**Response:** `text/html` — the full chat interface with model and template selectors pre-populated.
+
+---
+
+## POST /chat
+
+Send a message and receive a response from a single model. The conversation history is maintained in memory on the server across requests.
+
+**Content-Type:** `application/json`
+
+### Request fields
+
+<ParamField body="message" type="string" required>
+  The user's chat message to send to the model.
+</ParamField>
+
+<ParamField body="system_prompt" type="string" default="You are a helpful assistant.">
+  The system prompt sent to the model before the user message. Controls persona and output format. Defaults to the `default` prompt template.
+</ParamField>
+
+<ParamField body="model" type="string" default="llama-3.3-70b-versatile">
+  The model ID to use for inference. Must be one of the supported model IDs. See [Supported models](/reference/models) for the full list.
+</ParamField>
+
+<ParamField body="temperature" type="number" default="0.7">
+  Sampling temperature as a float between `0.0` and `1.0`. Lower values produce more deterministic output; higher values increase creativity and variance.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="reply" type="string">
+  The model's response text.
+</ResponseField>
+
+<ResponseField name="model" type="string">
+  Display name of the model used (e.g. `"Llama 3.3 70B"`).
+</ResponseField>
+
+<ResponseField name="tokens" type="number">
+  Total tokens consumed by the request, including both prompt and completion tokens.
+</ResponseField>
+
+<ResponseField name="time" type="number">
+  Wall-clock response time in seconds, rounded to two decimal places.
+</ResponseField>
+
+### Example request
+
+```bash
+curl -X POST http://127.0.0.1:5000/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "What is the risk profile of TSLA?", "model": "llama-3.3-70b-versatile", "temperature": 0.7}'
+```
+
+### Example response
+
+```json
+{
+  "reply": "Tesla carries a high-risk profile driven by valuation multiples, CEO concentration risk, EV competition, and regulatory exposure. Key upside catalysts include energy storage growth and FSD monetization.",
+  "model": "Llama 3.3 70B",
+  "tokens": 312,
+  "time": 1.84
+}
+```
+
+---
+
+## POST /compare
+
+Run the same prompt against two models simultaneously and return both responses side by side. Useful for evaluating model quality, speed, and tone differences.
+
+**Content-Type:** `application/json`
+
+### Request fields
+
+<ParamField body="message" type="string" required>
+  The user's message to send to both models.
+</ParamField>
+
+<ParamField body="system_prompt" type="string" default="You are a helpful assistant.">
+  System prompt applied to both models equally.
+</ParamField>
+
+<ParamField body="model_a" type="string" default="llama-3.3-70b-versatile">
+  Model ID for the first model slot.
+</ParamField>
+
+<ParamField body="model_b" type="string" default="llama-3.1-8b-instant">
+  Model ID for the second model slot.
+</ParamField>
+
+<ParamField body="temperature" type="number" default="0.7">
+  Sampling temperature applied to both models. Float between `0.0` and `1.0`.
+</ParamField>
+
+### Response fields
+
+<ResponseField name="model_a" type="object">
+  Result object for the first model.
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Display name of model A.
+    </ResponseField>
+    <ResponseField name="reply" type="string">
+      Response text from model A.
+    </ResponseField>
+    <ResponseField name="tokens" type="number">
+      Total tokens used by model A.
+    </ResponseField>
+    <ResponseField name="time" type="number">
+      Response time in seconds for model A.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="model_b" type="object">
+  Result object for the second model.
+  <Expandable title="properties">
+    <ResponseField name="name" type="string">
+      Display name of model B.
+    </ResponseField>
+    <ResponseField name="reply" type="string">
+      Response text from model B.
+    </ResponseField>
+    <ResponseField name="tokens" type="number">
+      Total tokens used by model B.
+    </ResponseField>
+    <ResponseField name="time" type="number">
+      Response time in seconds for model B.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example request
+
+```bash
+curl -X POST http://127.0.0.1:5000/compare \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Summarize the investment thesis for NVDA", "model_a": "llama-3.3-70b-versatile", "model_b": "llama-3.1-8b-instant", "temperature": 0.7}'
+```
+
+### Example response
+
+```json
+{
+  "model_a": {
+    "name": "Llama 3.3 70B",
+    "reply": "NVIDIA's thesis rests on AI infrastructure dominance — data center GPU monopoly, CUDA ecosystem lock-in, and sovereign AI tailwinds. Risks: customer concentration, export controls, and AMD/Intel competition.",
+    "tokens": 289,
+    "time": 2.11
+  },
+  "model_b": {
+    "name": "Llama 3.1 8B (Fast)",
+    "reply": "NVDA benefits from AI chip demand, strong margins, and a leading software ecosystem. Main risks are valuation and geopolitical export restrictions.",
+    "tokens": 97,
+    "time": 0.43
+  }
+}
+```
+
+---
+
+## POST /clear
+
+Clears the server-side `conversation_history` list, resetting the chat session to a blank state. Call this before starting a new conversation thread to prevent context from earlier messages influencing subsequent responses.
+
+<Warning>
+  Conversation history is stored in memory and is shared across all browser sessions connected to the same server process. Clearing it affects all active users.
+</Warning>
+
+**Request body:** None required.
+
+### Example request
+
+```bash
+curl -X POST http://127.0.0.1:5000/clear
+```
+
+### Response
+
+```json
+{
+  "status": "cleared"
+}
+```

@@ -1,0 +1,35 @@
+---
+title: 'Multi-model chat: switch between LLMs in real time'
+description: 'Send messages to any of the four supported LLMs, maintain multi-turn conversation history across the session, and export transcripts as plain text.'
+---
+
+The chat interface lets you hold a multi-turn conversation with any of the four supported models. Every message you send is appended to the conversation history on the server, so the model always has full context of the exchange — not just your latest message. You can switch prompt templates to shape the model's persona, and export the entire conversation as a `.txt` file when you're done.
+
+## How to start a chat
+
+<Steps>
+  <Step title="Open the app">
+    Navigate to [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser. The Chat tab opens by default.
+  </Step>
+  <Step title="Select a model">
+    Use the model dropdown to pick one of the four available LLMs. The default is **Llama 3.3 70B** (`llama-3.3-70b-versatile`), a high-quality versatile model suited for most tasks.
+  </Step>
+  <Step title="Choose a prompt template (optional)">
+    Select a system prompt template from the template dropdown. Templates range from a general-purpose assistant to finance-specific personas like Sentiment Analysis or Trader Mode. Leave it on **Default** if you want a plain helpful assistant.
+  </Step>
+  <Step title="Type your message and send">
+    Enter your message in the input box and click **Send** (or press Enter). The response appears below, along with the model name, total token count, and response latency in seconds.
+  </Step>
+</Steps>
+
+## Conversation memory
+
+The server maintains a single `conversation_history` list for the session. Each user message and assistant reply is appended to this list before the next API call is made. When you send a new message, the full history is prepended with the active system prompt and sent to the model, giving it complete context of everything said so far.
+
+<Note>
+  Conversation history is stored in memory on the server process. It resets when the server restarts. You can also clear it at any time using the **Clear** button, which calls the `/clear` endpoint and empties the history list immediately.
+</Note>
+
+## Exporting conversations
+
+Use the **Export** button to download the full conversation as a `.txt` file. The export includes every user and assistant turn in order, making it easy to archive, share, or process transcripts outside the app.

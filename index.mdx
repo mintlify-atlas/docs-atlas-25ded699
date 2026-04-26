@@ -1,133 +1,55 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "LLM Playground: Experiment with AI Models in Real Time"
+description: "Interactive web app to chat with, compare, and stress-test multiple LLMs simultaneously — with built-in finance-focused prompt templates."
 ---
 
-## Setting up
+LLM Playground is an interactive web application that lets you send prompts to multiple large language models, compare their outputs side by side, and fine-tune parameters like temperature — all from a single browser interface. It includes purpose-built prompt templates for financial analysis workflows such as sentiment scoring, earnings call summaries, and quantitative risk assessment.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Clone the repo, add your Groq API key, and have the app running locally in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Model Comparison" icon="code-compare" href="/features/model-comparison">
+    Send one prompt to two models simultaneously and compare quality, speed, and token usage.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Finance Templates" icon="chart-line" href="/features/finance-templates">
+    One-click analyst, sentiment, earnings, risk, and trader prompt modes.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="API Reference" icon="brackets-curly" href="/reference/api-endpoints">
+    Full reference for the four HTTP endpoints: GET /, POST /chat, POST /compare, and POST /clear.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What you can do
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="Multi-model chat" icon="comments" href="/features/chat">
+    Switch between Llama 3.3 70B, Llama 3.1 8B, GPT-OSS 120B, and GPT-OSS 20B in real time.
+  </Card>
+  <Card title="Temperature control" icon="sliders" href="/features/temperature-and-tokens">
+    Adjust creativity live and track token counts and response latency per message.
+  </Card>
+  <Card title="Deploy to production" icon="cloud-arrow-up" href="/deployment">
+    Ship to Railway using Gunicorn with a single Procfile command.
+  </Card>
+  <Card title="Prompt templates" icon="file-code" href="/reference/prompt-templates">
+    Explore the six system prompt presets built into the application.
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## How it works
 
-## Make your content agent ready
-
-Make your docs work for humans and AI agents alike.
-
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Get a free Groq API key">
+    Sign up at [groq.com](https://groq.com) to get a free API key. Groq provides fast inference for Llama and GPT-OSS models at no cost on the free tier.
+  </Step>
+  <Step title="Run the app locally">
+    Clone the repository, create a `.env` file with your `GROQ_API_KEY`, install dependencies, and run `python app.py`. The app starts at `http://127.0.0.1:5000`.
+  </Step>
+  <Step title="Choose a model and template">
+    Select a model from the dropdown, pick a finance prompt template (or use the default assistant mode), and start chatting.
+  </Step>
+  <Step title="Compare models side by side">
+    Switch to the Compare tab, pick two models, send a single prompt, and see both responses with token counts and latency displayed together.
+  </Step>
+</Steps>

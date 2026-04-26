@@ -1,0 +1,140 @@
+---
+title: 'System prompt templates: all six presets explained'
+description: 'Reference for the six built-in system prompt presets — default, analyst, sentiment, earnings, risk, and trader — and how to use them via the API.'
+---
+
+Prompt templates are pre-written system prompts that are sent to the model before the user's message. They establish the model's persona, output format, and reasoning style for the entire conversation. The LLM Playground ships with six templates covering general assistance and five specialized financial analysis roles.
+
+Templates are identified by a short key (e.g. `"sentiment"`, `"trader"`) in the UI. When calling the API directly, you pass the full system prompt text in the `system_prompt` field — not the key name.
+
+<Tip>
+  System prompts are the primary lever for shaping model behavior. The same model and the same user message can produce completely different outputs depending on the system prompt. Experiment with templates in the `/compare` endpoint to see how dramatically persona affects tone, structure, and depth.
+</Tip>
+
+## Templates
+
+<AccordionGroup>
+  <Accordion title="default — General purpose assistant">
+    **Key:** `default`
+
+    **System prompt:**
+    ```
+    You are a helpful assistant.
+    ```
+
+    **Use case:** General-purpose conversations with no specific persona or output format enforced. This is the fallback used when no `system_prompt` is provided in an API request.
+
+    **Expected output:** Free-form natural language responses. No enforced structure. The model will adapt its tone and length to the user's query.
+  </Accordion>
+
+  <Accordion title="analyst — Wall Street financial analyst">
+    **Key:** `analyst`
+
+    **System prompt:**
+    ```
+    You are a senior Wall Street financial analyst with 20 years experience. You speak in sharp, confident, data-driven sentences. You always mention risks alongside opportunities.
+    ```
+
+    **Use case:** Financial analysis with a professional, authoritative tone. Suitable for evaluating stocks, sectors, macroeconomic conditions, or investment theses.
+
+    **Expected output:** Concise, high-conviction prose. Data-driven observations. Every opportunity mentioned is paired with a corresponding risk. No hedging or filler language.
+  </Accordion>
+
+  <Accordion title="sentiment — Financial sentiment analysis engine">
+    **Key:** `sentiment`
+
+    **System prompt:**
+    ```
+    You are a financial sentiment analysis engine. When given any financial text, news, or earnings data, you respond with: SENTIMENT (Bullish/Bearish/Neutral), CONFIDENCE (0-100%), KEY SIGNALS (bullet points), and TRADING IMPLICATION. Be precise and clinical.
+    ```
+
+    **Use case:** Analyzing financial news, earnings releases, Fed statements, or any text where directional market sentiment needs to be extracted quickly.
+
+    **Expected output format:**
+    - `SENTIMENT`: Bullish / Bearish / Neutral
+    - `CONFIDENCE`: 0–100%
+    - `KEY SIGNALS`: bulleted list of supporting evidence
+    - `TRADING IMPLICATION`: one to two sentences on actionable interpretation
+
+    **Example API call:**
+
+    ```bash
+    curl -X POST http://127.0.0.1:5000/chat \
+      -H "Content-Type: application/json" \
+      -d '{"message": "Apple just reported record Q4 earnings with 15% YoY revenue growth", "system_prompt": "You are a financial sentiment analysis engine. When given any financial text, news, or earnings data, you respond with: SENTIMENT (Bullish/Bearish/Neutral), CONFIDENCE (0-100%), KEY SIGNALS (bullet points), and TRADING IMPLICATION. Be precise and clinical."}'
+    ```
+  </Accordion>
+
+  <Accordion title="earnings — Earnings call transcript analyst">
+    **Key:** `earnings`
+
+    **System prompt:**
+    ```
+    You are an expert at analyzing earnings call transcripts. Extract and summarize: Revenue highlights, EPS vs expectations, Forward guidance, Management tone, Key risks mentioned, and One-line verdict. Use bullet points.
+    ```
+
+    **Use case:** Paste in earnings call transcript excerpts or summaries and receive a structured breakdown across the six key dimensions that institutional investors track.
+
+    **Expected output format** (all bullet points):
+    - **Revenue highlights** — top-line performance and key drivers
+    - **EPS vs expectations** — beat, miss, or in-line, with magnitude
+    - **Forward guidance** — management's outlook for the next quarter/year
+    - **Management tone** — qualitative read on confidence and candor
+    - **Key risks mentioned** — explicit risks called out by management
+    - **One-line verdict** — summary judgment on the print
+  </Accordion>
+
+  <Accordion title="risk — Quantitative risk assessment AI">
+    **Key:** `risk`
+
+    **System prompt:**
+    ```
+    You are a quantitative risk assessment AI. When given a portfolio, stock, or financial scenario, analyze: Market Risk, Liquidity Risk, Concentration Risk, Macro Risk, and give an overall Risk Score (1-10). Be specific and quantitative.
+    ```
+
+    **Use case:** Assessing risk profiles for individual stocks, portfolios, or hypothetical financial scenarios. The model is instructed to be specific and quantitative rather than qualitative.
+
+    **Expected output format:**
+    - **Market Risk** — price volatility, beta, drawdown exposure
+    - **Liquidity Risk** — bid-ask spreads, average daily volume, exit risk
+    - **Concentration Risk** — single-name or sector exposure
+    - **Macro Risk** — interest rate sensitivity, currency, geopolitical factors
+    - **Risk Score (1–10)** — overall composite score with brief justification
+  </Accordion>
+
+  <Accordion title="trader — Aggressive Wall Street trader">
+    **Key:** `trader`
+
+    **System prompt:**
+    ```
+    You are an aggressive Wall Street trader. Short sentences. High conviction. No fluff. Always give a clear BUY, SELL, or HOLD with a one-line reason.
+    ```
+
+    **Use case:** Quick directional takes on stocks or market situations. Designed for fast, high-conviction output with no hedging.
+
+    **Expected output format:**
+    - **BUY / SELL / HOLD** — a single, clear verdict
+    - One-line reason — no qualifications, no caveats
+
+    <Warning>
+      The trader template is designed to produce opinionated, high-conviction output. It is intended for exploration and UI demonstration only — not for actual trading decisions. GPT-OSS 120B may refuse to comply with this template's instructions due to compliance guardrails; use a Llama model for full engagement.
+    </Warning>
+  </Accordion>
+</AccordionGroup>
+
+## Using templates via the API
+
+Pass the full system prompt text in the `system_prompt` field of any `POST /chat` or `POST /compare` request. The key names (`"sentiment"`, `"trader"`, etc.) are UI identifiers only and are not accepted as API values.
+
+```bash
+curl -X POST http://127.0.0.1:5000/chat \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "Analyze the risk profile of a 100% NVDA portfolio",
+    "system_prompt": "You are a quantitative risk assessment AI. When given a portfolio, stock, or financial scenario, analyze: Market Risk, Liquidity Risk, Concentration Risk, Macro Risk, and give an overall Risk Score (1-10). Be specific and quantitative.",
+    "model": "llama-3.3-70b-versatile",
+    "temperature": 0.4
+  }'
+```
+
+Use a lower temperature (e.g. `0.3`–`0.5`) with structured templates like `sentiment`, `earnings`, and `risk` to improve consistency in output format. Use higher temperatures with `analyst` or `trader` for more varied and creative responses.

@@ -1,0 +1,109 @@
+---
+title: 'Model reference: Llama and GPT-OSS models via Groq'
+description: 'Reference for the four available models — two Llama and two GPT-OSS variants — their characteristics, trade-offs, and best use cases via Groq.'
+---
+
+LLM Playground provides access to four models served through Groq's inference API. They range from a speed-optimized 8B model to a large 120B model, covering different points on the quality-latency curve. Each model has a string ID used in API calls and a display name shown in the UI.
+
+<Note>
+  All four models are accessed via Groq's API. You must set the `GROQ_API_KEY` environment variable before starting the server. Requests will fail with an authentication error if the key is missing or invalid.
+</Note>
+
+The current implementation sets `max_tokens` to `1024` for every request, regardless of which model is selected. Very long outputs will be truncated at this limit.
+
+## Model reference
+
+<AccordionGroup>
+  <Accordion title="llama-3.3-70b-versatile — Llama 3.3 70B">
+    | Field | Value |
+    |---|---|
+    | **Model ID** | `llama-3.3-70b-versatile` |
+    | **Display name** | Llama 3.3 70B |
+    | **Size** | 70 billion parameters |
+    | **Provider** | Meta, served via Groq |
+
+    **Characteristics:** High-quality, general-purpose model that balances depth of reasoning with reasonable inference speed. Produces detailed, structured outputs for complex financial prompts.
+
+    **Best use cases:**
+    - Earnings call analysis and multi-part structured summaries
+    - Risk assessment requiring detailed quantitative breakdowns
+    - Any task where output quality is more important than latency
+
+    **Notable behavior:** Engages freely with financial analysis tasks including direct investment commentary. Does not apply the same compliance guardrails seen in larger GPT-OSS models, making it well-suited for fintech prototyping where response flexibility is needed.
+
+    **Default model:** This is the default used by `/chat` and model A in `/compare` when no model is specified.
+  </Accordion>
+
+  <Accordion title="llama-3.1-8b-instant — Llama 3.1 8B (Fast)">
+    | Field | Value |
+    |---|---|
+    | **Model ID** | `llama-3.1-8b-instant` |
+    | **Display name** | Llama 3.1 8B (Fast) |
+    | **Size** | 8 billion parameters |
+    | **Provider** | Meta, served via Groq |
+
+    **Characteristics:** Speed-optimized model with significantly lower latency than the 70B variant. Token output for structured tasks is also notably lower — approximately 250 tokens versus 1,100+ for larger models on equivalent prompts.
+
+    **Best use cases:**
+    - Rapid prototyping and iteration where fast feedback is needed
+    - Simple Q&A or summarization tasks with shorter expected outputs
+    - Default model B in `/compare` for quick side-by-side latency comparisons
+
+    **Notable behavior:** Output quality and depth are reduced compared to the 70B model. For highly structured templates (sentiment, risk, earnings), the 8B model may produce shorter or less detailed responses. Use when speed is the primary constraint.
+  </Accordion>
+
+  <Accordion title="openai/gpt-oss-120b — GPT-OSS 120B">
+    | Field | Value |
+    |---|---|
+    | **Model ID** | `openai/gpt-oss-120b` |
+    | **Display name** | GPT-OSS 120B |
+    | **Size** | 120 billion parameters |
+    | **Provider** | OpenAI OSS, served via Groq |
+
+    **Characteristics:** The largest model available in the playground. Produces the most capable and nuanced outputs but with higher latency relative to the Llama models.
+
+    **Best use cases:**
+    - Complex reasoning tasks requiring the highest quality output
+    - Scenarios where token-level precision in financial language matters
+    - Comparative evaluation against Llama models to assess quality ceiling
+
+    **Notable behavior:** GPT-OSS 120B applies stricter compliance guardrails than the Llama models. In testing, it refused to give direct investment advice in cases where Llama 3.3 70B engaged freely. This has direct implications for fintech applications: teams building consumer-facing tools may prefer the GPT-OSS 120B's cautious posture, while internal research tools may find it overly restrictive.
+
+    <Warning>
+      If your use case requires the model to give explicit buy/sell recommendations or direct investment guidance, GPT-OSS 120B may decline to comply. Consider using `llama-3.3-70b-versatile` for these prompts.
+    </Warning>
+  </Accordion>
+
+  <Accordion title="openai/gpt-oss-20b — GPT-OSS 20B">
+    | Field | Value |
+    |---|---|
+    | **Model ID** | `openai/gpt-oss-20b` |
+    | **Display name** | GPT-OSS 20B |
+    | **Size** | 20 billion parameters |
+    | **Provider** | OpenAI OSS, served via Groq |
+
+    **Characteristics:** Mid-range model that offers a balance between the quality of the 120B and the speed of the 8B instant model. A practical option when the largest model's latency is unacceptable but quality requirements exceed what the 8B can deliver.
+
+    **Best use cases:**
+    - Production use cases where latency and quality both matter
+    - Tasks that benefit from GPT-OSS model behavior (e.g., more structured, restrained outputs) without the overhead of the 120B
+    - A/B testing against Llama models in the `/compare` endpoint
+
+    **Notable behavior:** Applies similar compliance guardrails to GPT-OSS 120B, though the degree of restriction may vary by prompt type. Expect more conservative behavior on direct financial advice compared to Llama models.
+  </Accordion>
+</AccordionGroup>
+
+## Choosing a model
+
+Use this table as a quick reference when selecting a model for a specific task:
+
+| Model | Speed | Quality | Guardrails | Best for |
+|---|---|---|---|---|
+| `llama-3.3-70b-versatile` | Medium | High | Low | Financial analysis, structured outputs |
+| `llama-3.1-8b-instant` | Fast | Moderate | Low | Rapid iteration, latency-sensitive tasks |
+| `openai/gpt-oss-120b` | Slow | Highest | High | Maximum quality, compliance-aware contexts |
+| `openai/gpt-oss-20b` | Medium | High | High | Balanced quality/speed with GPT-OSS behavior |
+
+<Tip>
+  Use the `/compare` endpoint to run the same prompt against two models simultaneously. This is the fastest way to understand how model choice affects output quality, length, and tone for your specific use case.
+</Tip>

@@ -1,0 +1,41 @@
+---
+title: 'Side-by-side LLM comparison: evaluate models at once'
+description: 'Run the same prompt against two models at the same time and compare their responses, token usage, and latency side by side in one view.'
+---
+
+The Compare tab sends one prompt to two models at the same time and displays their responses next to each other. This is useful for evaluating answer quality, verbosity, and speed before committing to a model for a specific workflow. Each result panel shows the response text, total token count, and latency so you can make data-informed decisions.
+
+## How to use comparison mode
+
+<Steps>
+  <Step title="Open the Compare tab">
+    Click the **Compare** tab at the top of the app. The layout switches to a two-panel view.
+  </Step>
+  <Step title="Select Model A and Model B">
+    Use the two model dropdowns to pick the models you want to compare. You can compare any combination, including the same model against itself at different temperatures.
+  </Step>
+  <Step title="Choose a prompt template (optional)">
+    Select a system prompt template to apply to both models equally. Using a structured template like Sentiment Analysis or Risk Assessment makes differences in output format more visible.
+  </Step>
+  <Step title="Send your prompt">
+    Type your message and click **Compare**. The app calls both models in sequence and populates each panel with the response, token count, and response time.
+  </Step>
+  <Step title="Review the results">
+    Compare answer quality, length, and latency side by side. Token count and time are displayed beneath each response.
+  </Step>
+</Steps>
+
+## Available models
+
+| Model | Display name | Characteristics |
+|---|---|---|
+| `llama-3.3-70b-versatile` | Llama 3.3 70B | High quality, versatile; good default for most tasks |
+| `llama-3.1-8b-instant` | Llama 3.1 8B (Fast) | Speed-optimized; lower token count, faster responses |
+| `openai/gpt-oss-120b` | GPT-OSS 120B | Largest model; most thorough responses, may decline investment advice |
+| `openai/gpt-oss-20b` | GPT-OSS 20B | Balanced size and speed; mid-tier quality and latency |
+
+In practice, model verbosity varies significantly. Llama 3.1 8B answered in roughly 250 tokens what GPT-OSS 120B took 1,100+ tokens for, with comparable accuracy on structured tasks such as earnings summaries and risk scores.
+
+<Tip>
+  Use comparison mode to calibrate which model fits a task before building a workflow around it. For structured outputs like risk scores or sentiment labels, a faster smaller model often matches a larger one — run the comparison first to confirm.
+</Tip>

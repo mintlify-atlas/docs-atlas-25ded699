@@ -1,0 +1,46 @@
+---
+title: "LLM Playground: Multi-Model AI Chat and Comparison"
+description: "An interactive finance-focused AI sandbox for comparing LLM outputs, tuning prompts, and exploring how model choice affects real-world financial analysis."
+---
+
+LLM Playground is an interactive web application for running prompts against multiple large language models and comparing their responses side by side. It was built specifically to explore how model choice, temperature, and system prompt design affect outputs in financial analysis contexts — from earnings call summaries to quantitative risk scoring.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Multi-model chat" icon="comments" href="/features/chat">
+    Switch between four models — Llama 3.3 70B, Llama 3.1 8B, GPT-OSS 120B, and GPT-OSS 20B — and hold a full conversation with context preserved across turns.
+  </Card>
+  <Card title="Side-by-side comparison" icon="code-compare" href="/features/model-comparison">
+    Send a single prompt to two models simultaneously and compare response quality, token count, and latency in one view.
+  </Card>
+  <Card title="Finance prompt templates" icon="chart-line" href="/features/finance-templates">
+    One-click system prompt presets for financial analyst, sentiment analysis, earnings call summarizer, quantitative risk assessment, and trader modes.
+  </Card>
+  <Card title="Temperature and token tracking" icon="sliders" href="/features/temperature-and-tokens">
+    Adjust temperature live and see how creativity versus determinism plays out, with per-response token counts and latency displayed inline.
+  </Card>
+</CardGroup>
+
+## Architecture
+
+LLM Playground is a Python/Flask application that runs in a single process and proxies all inference requests to the [Groq](https://groq.com) API. The frontend is plain HTML, CSS, and JavaScript — no frontend framework. In production, Gunicorn serves the Flask app.
+
+| Layer | Technology |
+|---|---|
+| Backend | Python, Flask |
+| Inference | Groq API (free tier) |
+| Server | Gunicorn |
+| Deployment | Railway |
+
+All four models (`llama-3.3-70b-versatile`, `llama-3.1-8b-instant`, `openai/gpt-oss-120b`, `openai/gpt-oss-20b`) are accessed through Groq's unified chat completions endpoint using a single `GROQ_API_KEY` environment variable.
+
+## Key insights from building this
+
+These observations came directly from running experiments with the playground:
+
+- **Model guardrails differ significantly.** GPT-OSS 120B refused to give direct investment advice while Llama 3.3 70B engaged freely. This has real implications for compliance in fintech applications.
+- **Temperature has nonlinear effects.** At `temperature=0`, models are deterministic and clinical. At `temperature=1`, outputs become more creative but can hallucinate financial data.
+- **Token efficiency varies by task.** Llama 3.1 8B answered in roughly 250 tokens what GPT-OSS 120B took 1,100+ tokens to produce — with comparable accuracy on structured tasks. The speed-versus-depth tradeoff is measurable.
+- **System prompts are the real leverage.** The same base model behaves like a hedge fund analyst or a casual assistant based purely on the system prompt. Prompt engineering is a first-class skill, not a workaround.
+

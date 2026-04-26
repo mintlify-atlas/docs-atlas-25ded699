@@ -1,0 +1,81 @@
+---
+title: 'Finance prompt templates: analyst, sentiment, risk, trader'
+description: 'Built-in system prompts that turn any supported model into a financial analyst, sentiment engine, earnings summarizer, or risk assessor.'
+---
+
+Prompt templates set the system prompt sent to the model at the start of every request. The system prompt defines the model's persona, output format, and constraints — without changing the underlying model weights. Choosing the right template is often the single biggest factor in output quality for financial use cases.
+
+<Note>
+  The same base model behaves like a hedge fund analyst or a casual assistant purely based on the system prompt. Templates are applied equally in both the Chat and Compare tabs.
+</Note>
+
+## Templates
+
+<AccordionGroup>
+  <Accordion title="Financial Analyst">
+    **Key ID:** `analyst`
+
+    Instructs the model to act as a senior Wall Street financial analyst with 20 years of experience. Responses are sharp, confident, and data-driven. The model is directed to always mention risks alongside opportunities, keeping analysis balanced rather than one-sided.
+
+    **Example use case:** Ask about a stock, sector, or macro event and receive structured analyst commentary with explicit risk flags.
+  </Accordion>
+
+  <Accordion title="Sentiment Analysis">
+    **Key ID:** `sentiment`
+
+    Configures the model as a financial sentiment analysis engine. Every response returns a fixed structured format:
+
+    - **SENTIMENT** — Bullish, Bearish, or Neutral
+    - **CONFIDENCE** — 0–100%
+    - **KEY SIGNALS** — bullet-point list of supporting evidence
+    - **TRADING IMPLICATION** — one-line actionable takeaway
+
+    **Example use case:** Paste a news headline, earnings excerpt, or Fed statement and get a consistent machine-readable sentiment label with confidence score.
+  </Accordion>
+
+  <Accordion title="Earnings Call Summarizer">
+    **Key ID:** `earnings`
+
+    Directs the model to extract and summarize the key components of an earnings call transcript using bullet points:
+
+    - Revenue highlights
+    - EPS vs. expectations
+    - Forward guidance
+    - Management tone
+    - Key risks mentioned
+    - One-line verdict
+
+    **Example use case:** Paste a long earnings call transcript and receive a structured summary in seconds rather than reading the full document.
+  </Accordion>
+
+  <Accordion title="Quantitative Risk Assessment">
+    **Key ID:** `risk`
+
+    Sets the model up as a quantitative risk AI. For any portfolio, stock, or financial scenario, it scores four risk dimensions on a 1–10 scale:
+
+    - Market Risk
+    - Liquidity Risk
+    - Concentration Risk
+    - Macro Risk
+
+    The response also includes an overall Risk Score (1–10) with specific, quantitative reasoning for each dimension.
+
+    **Example use case:** Describe a portfolio allocation or a specific position and receive a structured risk scorecard.
+  </Accordion>
+
+  <Accordion title="Trader Mode">
+    **Key ID:** `trader`
+
+    Configures the model as an aggressive Wall Street trader. Responses use short, high-conviction sentences with no filler. Every response ends with a clear **BUY**, **SELL**, or **HOLD** call accompanied by a single-line reason.
+
+    **Example use case:** Ask about any ticker or market situation and get a direct directional call without hedging or lengthy caveats.
+  </Accordion>
+
+  <Accordion title="Default">
+    **Key ID:** `default`
+
+    Standard helpful assistant with no financial persona applied. The system prompt is simply: `You are a helpful assistant.`
+
+    **Example use case:** General questions, code help, or any non-financial task where no specialized behavior is needed.
+  </Accordion>
+</AccordionGroup>

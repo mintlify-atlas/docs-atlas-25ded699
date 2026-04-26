@@ -1,0 +1,64 @@
+{
+  "projectType": "saas",
+  "projectName": "LLM Playground",
+  "projectDescription": "An interactive web application for experimenting with and comparing multiple large language models in real time, with built-in finance-focused prompt templates.",
+  "theme": "luma",
+  "primaryColor": "#6366f1",
+  "lightColor": "#818cf8",
+  "darkColor": "#4338ca",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "deployment"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "features/chat",
+              "features/model-comparison",
+              "features/finance-templates",
+              "features/temperature-and-tokens"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "API & Configuration",
+            "pages": [
+              "reference/api-endpoints",
+              "reference/models",
+              "reference/prompt-templates"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Multi-model chat with Llama 3.3 70B, Llama 3.1 8B, GPT-OSS 120B, and GPT-OSS 20B",
+    "Side-by-side model comparison with a single prompt",
+    "Finance-specific prompt templates (analyst, sentiment, earnings, risk, trader)",
+    "Live temperature control to adjust model creativity",
+    "Token count and response latency tracking per message",
+    "Full conversation memory within a session",
+    "Chat export as .txt file",
+    "Deployed via Gunicorn on Railway"
+  ],
+  "publicApiSurface": [
+    "GET / — Renders the main chat UI",
+    "POST /chat — Send a message to a single model",
+    "POST /compare — Send a prompt to two models simultaneously",
+    "POST /clear — Clear the conversation history"
+  ]
+}

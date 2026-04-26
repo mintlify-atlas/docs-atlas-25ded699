@@ -1,0 +1,41 @@
+---
+title: 'Tune temperature and track token usage and latency'
+description: 'Adjust model randomness using the 0.0–1.0 temperature slider and monitor token usage and response latency for every model call in real time.'
+---
+
+Temperature controls how deterministic or creative a model's output is. Token tracking and latency metrics tell you how much compute each response consumed and how long it took. Together these two controls let you tune model behavior and compare efficiency across models or prompts.
+
+## Temperature
+
+The temperature slider accepts values from **0.0 to 1.0**. The app defaults to **0.7** when no value is provided (`float(data.get("temperature", 0.7))`).
+
+| Range | Behavior |
+|---|---|
+| 0.0 | Fully deterministic — the model always picks the highest-probability token. Identical inputs produce identical outputs. |
+| 0.1–0.3 | Low randomness — consistent, structured outputs with minimal variation. Recommended for financial analysis. |
+| 0.5–0.7 | Balanced — the default range. Good for general-purpose conversation and analysis. |
+| 0.8–1.0 | High randomness — more varied and creative responses, but increased risk of hallucination, especially for factual financial data. |
+
+Temperature has nonlinear effects. At `0`, models are deterministic. At `1`, outputs become creative but occasionally hallucinate financial data — a serious concern when working with earnings figures, risk scores, or price targets.
+
+<Tip>
+  Use low temperature (0.1–0.3) for structured output templates like Sentiment Analysis, Risk Assessment, and Earnings Summarizer. Reserve higher temperatures for open-ended exploration or brainstorming where occasional imprecision is acceptable.
+</Tip>
+
+## Token usage
+
+Every response from the `/chat` and `/compare` endpoints includes a `tokens` field sourced from `response.usage.total_tokens`. This is the combined count of input tokens (your message plus the conversation history and system prompt) and output tokens (the model's reply).
+
+Token counts matter for three reasons:
+
+- **Cost** — API pricing is per token; fewer tokens means lower cost at scale.
+- **Speed** — Higher token counts correlate with longer response times.
+- **Efficiency comparison** — In model comparison, token count reveals verbosity differences. A model that uses 250 tokens to answer the same question as another model using 1,100+ tokens is meaningfully more efficient if output quality is comparable.
+
+`max_tokens` is fixed at **1024** per response. Responses that would exceed this limit are truncated at that boundary.
+
+## Latency
+
+Each response includes a `time` field showing elapsed seconds, computed as `round(time.time() - start, 2)` — rounded to two decimal places. The timer starts immediately before the Groq API call and stops when the response object is received.
+
+Latency is displayed beneath each response in both the Chat and Compare tabs, making it straightforward to observe the speed difference between a small fast model like Llama 3.1 8B and a larger model like GPT-OSS 120B on the same prompt.
